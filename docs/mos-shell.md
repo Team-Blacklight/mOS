@@ -22,7 +22,7 @@ Per [mos-app-catalog.md](mos-app-catalog.md):
 
 ## Known gaps
 - **The inbox does not evict.** `ml_inbox_receive` rejects new messages when 8 are stored (`ML_RECEIVE_INBOX_FULL`), so an unattended watch stops receiving. The Messages app lets the wearer delete, but an eviction/expiry policy is needed.
-- Nothing persists across reboot (inbox, outbox, retry state). The prototype's validated, debounced inbox format is a candidate to port.
+- Nothing persists across reboot (inbox, outbox, retry state). The PlatformIO build's validated, debounced inbox format is a candidate to port.
 - Replies are plain text; there is no compact canned-phrase encoding yet (payload encoding is still undefined in the protocol doc).
-- No firmware glue: `main/main.c` does not create a shell, and no display, touch or radio driver exists on main.
-- Not yet built under ESP-IDF in this environment (ESP-IDF is not installed here); the components are plain C and are compile-checked with the host compiler only.
+- No firmware glue: `main/main.c` does not create a shell, and the ESP-IDF build has no display, touch or radio driver yet. The PlatformIO build (`lib/`, `src/`) has its own separate C++ shell; which build is the long-term one is undecided.
+- CI compiles these components with ESP-IDF for ESP32-S3, but nothing has run on real hardware.

@@ -2,7 +2,7 @@
 
 Two incompatible "v1" frame formats exist. This compares them; it does not change either.
 
-| | mOS `main` (`docs/mission-link-protocol.md`) | Mission-Link firmware repo (`docs/PACKET_FORMAT.md`) |
+| | mOS ESP-IDF build (`docs/mission-link-protocol.md`) | Mission-Link firmware repo (`docs/PACKET_FORMAT.md`) |
 |---|---|---|
 | Header size | 20 B + 2 B CRC-16 = **22 B overhead** | **32 B**, no CRC |
 | Magic | `ML` | none |
@@ -24,4 +24,4 @@ The 10-byte difference in overhead costs about 45 ms per frame at SF9/125 kHz wi
 - Neither format has authentication or encryption; both need that design before private messaging.
 
 ## Suggested resolution (maintainer's call)
-Nothing is deployed, so converge now rather than later. The compact header, plus an address-mode field for group traffic and whichever hop/TTL semantics the mesh router needs, keeps the airtime saving. That means changing the Mission-Link repo's codec, router tests and host tools, so it should be decided and done there. Until then, mOS main keeps its own format and the PlatformIO prototype keeps the other.
+Nothing is deployed, so converge now rather than later. The compact header, plus an address-mode field for group traffic and whichever hop/TTL semantics the mesh router needs, keeps the airtime saving. That means changing the Mission-Link repo's codec, router tests and host tools, so it should be decided and done there. Until then, the ESP-IDF build keeps its own format and the PlatformIO build keeps the other.

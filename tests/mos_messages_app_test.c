@@ -264,8 +264,35 @@ static void test_settings_and_store_placeholder(void)
     assert(!rec_has(&f.rec, "[")); /* no button-like controls or fake success states */
 }
 
+static void test_list_scroll_recovers_when_entries_disappear(void)
+{
+    fx_t f;
+    ml_packet_t p;
+    uint32_t ids[ML_OUTBOX_CAPACITY];
+    size_t i;
+
+    fx_init(&f);
+    for (i = 0; i < ML_OUTBOX_CAPACITY; ++i) {
+        assert(ml_service_make_text(&f.service, PEER, 4, i == 0 ? "oldest" : "later", &p));
+        assert(ml_outbox_enqueue(&f.outbox, &p));
+        ids[i] = p.message_id;
+    }
+    open_messages(&f);
+    gesture(&f, MOS_GESTURE_SWIPE_LEFT, 0, 0);
+    for (i = 0; i < ML_OUTBOX_CAPACITY; ++i) { gesture(&f, MOS_GESTURE_SWIPE_UP, 0, 0); }
+    mos_shell_render(&f.shell, f.t + 1);
+    assert(rec_has(&f.rec, "oldest"));
+    for (i = 1; i < ML_OUTBOX_CAPACITY; ++i) { /* finished entries leave behind the UI's back */
+        assert(ml_outbox_mark_failed(&f.outbox, ids[i]));
+        assert(ml_outbox_remove_finished(&f.outbox, ids[i]));
+    }
+    mos_shell_render(&f.shell, f.t + 2);
+    assert(rec_has(&f.rec, "Outbox (1)") && rec_has(&f.rec, "oldest"));
+}
+
 int main(void)
 {
+    test_list_scroll_recovers_when_entries_disappear();
     test_receive_read_reply_and_delivery();
     test_unfinished_outbox_entry_cannot_be_removed();
     test_delete_frees_capacity_and_selection_is_stable();

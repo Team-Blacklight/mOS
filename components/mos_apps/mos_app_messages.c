@@ -92,6 +92,15 @@ static bool scroll_by(mos_messages_app_t *a, mos_gesture_t g, size_t total, size
     return false;
 }
 
+/* Entries can be removed while a list is scrolled; keep the window on content. */
+static void clamp_scroll(mos_messages_app_t *a, size_t total)
+{
+    size_t window = (size_t)(a->rows > 0 ? a->rows : 0);
+    size_t max = total > window ? total - window : 0u;
+
+    if (a->scroll > max) { a->scroll = max; }
+}
+
 static size_t message_text_rows(const mos_messages_app_t *a)
 {
     int rows = (a->canvas_height - MOS_HEADER_H - MOS_ROW_H) / MOS_FONT_H;
@@ -211,6 +220,7 @@ static void render_inbox(mos_messages_app_t *a, const mos_canvas_t *c)
     char text[ML_MAX_PAYLOAD + 1u];
     int r;
 
+    clamp_scroll(a, a->inbox->count);
     snprintf(buf, sizeof(buf), "Inbox (%u)", (unsigned)a->inbox->count);
     mos_draw_header(c, buf);
     if (a->inbox->count == 0) {
@@ -283,6 +293,7 @@ static void render_outbox(mos_messages_app_t *a, const mos_canvas_t *c)
     char text[ML_MAX_PAYLOAD + 1u];
     int r;
 
+    clamp_scroll(a, a->outbox->count);
     snprintf(buf, sizeof(buf), "Outbox (%u)", (unsigned)a->outbox->count);
     mos_draw_header(c, buf);
     if (a->outbox->count == 0) {
