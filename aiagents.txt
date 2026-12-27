@@ -1,1 +1,2 @@
 Do not touch README.MD
+Then read AGENTS.md for the rules and who is doing what.
